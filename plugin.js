@@ -2295,7 +2295,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
 
     if (window.vidkolo_torrents_plugin) return;
     window.vidkolo_torrents_plugin = true;
-    var BUILT_IN_SERVER = "";
+    var BUILT_IN_SERVER = "https://vidkolo.grupavuha0.workers.dev";
     var VERSION = "2c94413";
     var SUPPORT = {};
     var SUB = { mode: 'off' };
