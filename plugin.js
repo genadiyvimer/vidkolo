@@ -1,4 +1,4 @@
-/* VidKolo для Lampa — безкоштовий плагін для перегляду фільмів з українських джерел */
+/* Vidkolo для Lampa — безкоштовий плагін для перегляду фільмів з українських джерел */
 (function () {
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
@@ -879,7 +879,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               return n.trim().replace(/^плеєр\s+/i, '');
             }).join(' · ');
             return {
-              group: label || 'VidKolo',
+              group: label || 'Vidkolo',
               title: ep.title,
               file: ep.file
             };
@@ -1101,7 +1101,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             fetchText = _ref3.fetchText,
             searchSite = _ref3.searchSite,
             _ref3$name = _ref3.name,
-            name = _ref3$name === void 0 ? 'VidKolo' : _ref3$name,
+            name = _ref3$name === void 0 ? 'Vidkolo' : _ref3$name,
             _ref3$anyPlayer = _ref3.anyPlayer,
             anyPlayer = _ref3$anyPlayer === void 0 ? false : _ref3$anyPlayer;
           var cache = new TinyCache(20 * 60 * 1000);
@@ -2104,7 +2104,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           var serial = /сезон|season|сері[яї]|серии/i.test(torrent.name + ' ' + page.title);
           var created = meta && meta.created ? new Date(meta.created * 1000) : null;
           return {
-            Tracker: 'VidKolo',
+            Tracker: 'Vidkolo',
             TrackerId: 'vidkolo',
             TrackerType: 'public',
             CategoryDesc: serial ? 'TV' : 'Movies',
@@ -2228,7 +2228,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         'use strict';
         var SOURCES = [{
           id: 'vidkolo',
-          name: 'VidKolo',
+          name: 'Vidkolo',
           host: 'https://uakino.best',
           torrents: true
         }, {
@@ -2295,7 +2295,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
 
     if (window.vidkolo_torrents_plugin) return;
     window.vidkolo_torrents_plugin = true;
-    var BUILT_IN_SERVER = "https://vidkolo.grupavuha0.workers.dev";
+    var BUILT_IN_SERVER = "";
     var VERSION = "2c94413";
     var SUPPORT = {};
     var SUB = { mode: 'off' };
@@ -2892,11 +2892,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         });
       },
       page: function page(p, ok, fail) {
-        promised(clientFor(p.source).online.loadPage(p.url), ok, function (err) {
+        var srcId = p.source || (enabledSources() && enabledSources()[0] ? enabledSources()[0].id : null);
+        if (!srcId) return fail('джерело не вибрано');
+        promised(clientFor(srcId).online.loadPage(p.url), ok, function (err) {
           var msg = String(err && err.message || err || '');
           if (p.shared && /HTTP 4(04|10)\b/.test(msg) && !/відео на сторінці|плеєр|iframe/i.test(msg)) pcCall('del', {
             id: p.shared,
-            src: p.source
+            src: srcId
           });
           fail(err);
         });
@@ -2904,6 +2906,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       stream: function stream(sourceId, url, referer, ok, fail) {
         promised(clientFor(sourceId).online.stream(url, referer), ok, fail);
       }
+    };
+
+    // Відкритий API для UI-плагіна VidKolo
+    window.VidKoloPlayerApi = {
+      search: function (params, ok, fail, progress) {
+        searchMovies(params, ok, fail, progress);
+      },
+      page: function (p, ok, fail) {
+        loadPage(p, ok, fail);
+      },
+      stream: function (sourceId, url, referer, ok, fail) {
+        streamMedia(sourceId, url, referer, ok, fail);
+      },
+      enabledSources: enabledSources,
+      clientFor: clientFor
     };
     function tmdbImage(path, size) {
       if (!path || !Lampa.TMDB || !Lampa.TMDB.image) return '';
@@ -4381,7 +4398,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     function openOnline(movie) {
       Lampa.Activity.push({
         url: '',
-        title: 'VidKolo Free',
+        title: 'Vidkolo',
         component: 'vidkolo_online',
         movie: movie,
         page: 1
@@ -4402,7 +4419,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     function addButtons(e) {
       var render = e.object.activity.render();
       if (render.find('.view--vidkolo-online').length) return;
-      var online = $('<div class="full-start__button selector view--vidkolo-online">' + ICON_PLAY + '<span>VidKolo Free</span></div>');
+      var online = $('<div class="full-start__button selector view--vidkolo-online">' + ICON_PLAY + '<span>Vidkolo</span></div>');
       online.on('hover:enter', function () {
         openOnline(e.data.movie);
       });
@@ -4414,7 +4431,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (!Lampa.SettingsApi) return;
       Lampa.SettingsApi.addComponent({
         component: SETTINGS_ID,
-        name: 'VidKolo Free',
+        name: 'Vidkolo',
         icon: ICON
       });
 
